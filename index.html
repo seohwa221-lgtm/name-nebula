@@ -41,9 +41,16 @@ input{width:min(230px,44vw)}
 #info{position:fixed;right:12px;top:12px;width:32px;height:32px;padding:0;z-index:2}
 #src{position:fixed;inset:60px 16px auto;margin:0 auto;max-width:560px;max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(6,12,34,.96);border:1px solid rgba(140,210,255,.35);border-radius:14px;padding:18px 20px;font-size:13px}
 #src[hidden]{display:none}#src a{color:var(--cy);overflow-wrap:anywhere}#src li{margin:6px 0}
+#toGlobe{position:fixed;left:12px;top:12px;z-index:2;padding:6px 12px;font-size:12px}
+#ov{position:fixed;inset:0;z-index:10;background:#02040b;display:flex;flex-direction:column}#ov[hidden]{display:none}
+#ov .bar{display:flex;justify-content:center;padding:8px;border-bottom:1px solid rgba(140,210,255,.2)}
+#ov iframe{flex:1;width:100%;border:0}
+@media(max-width:520px){#top{letter-spacing:.3em;text-indent:.3em;top:56px}#hint{top:78px}}
 </style></head><body>
 <canvas class="word" id="word" aria-hidden="true"></canvas>
 <canvas id="c" aria-hidden="true"></canvas>
+<button id="toGlobe"></button>
+<div id="ov" hidden><div class="bar"><button id="back"></button></div><iframe id="gframe" title="globe"></iframe></div>
 <div class="ui" id="top">NAME NEBULA</div>
 <div class="ui" id="hint"></div>
 <button id="info" aria-label="Sources">ⓘ</button><div id="src" hidden></div>
@@ -117,7 +124,7 @@ function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c
  const n=W<700?3800:8000;if(n!==N){N=n;tgt=new Float32Array(N*2);vel=new Float32Array(N*2);const old=pos;pos=new Float32Array(N*2);for(let k=0;k<N;k++){pos[k*2]=W/2+(Math.random()-.5)*W*.8;pos[k*2+1]=H*(.8+Math.random()*.3)}}
  const M=NS*8+NL+NA+N;col=new Float32Array(M*4);siz=new Float32Array(M);targets()}
 let P;
-function frame(t){requestAnimationFrame(frame);const M=NS*8+NL+NA+N;if(!P||P.length!==M*2)P=new Float32Array(M*2);let n=0;
+function frame(t){requestAnimationFrame(frame);if(ovOpen)return;const M=NS*8+NL+NA+N;if(!P||P.length!==M*2)P=new Float32Array(M*2);let n=0;
  const add=(x,y,r,g,b,a,s)=>{P[n*2]=x;P[n*2+1]=y;col[n*4]=r;col[n*4+1]=g;col[n*4+2]=b;col[n*4+3]=a;siz[n]=s*dpr;n++};
  const T=still?3:t/1000,age=(t-changed)/1000;
  const steps=Math.max(1,Math.min(8,Math.round((t-born)/16.7)));
@@ -170,10 +177,13 @@ function travel(y,k){if(trip)return;const c=$('land').value,ys=Object.keys(HIST[
 $('again').onclick=()=>{if(cur[3]==='a'){boom={x:W/2,y:ny,p:30};show(i,false,ancient((cur[7]+1)%ANC.length))}else travel(cur[2]-30)};
 $('old').onclick=()=>travel(ANC[0][0],0);
 function ui(){const x=t_(),c=$('land').value||((navigator.language||'').split('-')[1]||(lg==='ko'?'KR':'US')).toUpperCase();document.documentElement.lang=lg;
- $('hint').textContent=x.hint;$('mine').placeholder=x.ph;$('mine').setAttribute('aria-label',x.ph);$('go').textContent=x.go;$('warp').textContent=x.warp;$('old').textContent=x.old;$('lang').textContent=x.lang;
+ $('hint').textContent=x.hint;$('mine').placeholder=x.ph;$('mine').setAttribute('aria-label',x.ph);$('go').textContent=x.go;$('warp').textContent=x.warp;$('old').textContent=x.old;$('lang').textContent=x.lang;globeText();
  $('prev').setAttribute('aria-label',x.prev);$('next').setAttribute('aria-label',x.after);
  $('land').innerHTML=Object.keys(HIST).map(k=>[k,region(k==='GB'?'GB_EW':k)]).sort((a,b)=>a[1].localeCompare(b[1],lg)).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('land').value=HIST[c]?c:'US';
  $('src').innerHTML=`<b>${x.src}</b><p>${x.note}</p><ul>${SRC.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul>`;autoLabel()}
+function globeText(){const ko=lg==='ko';$('toGlobe').textContent=ko?'🌍 지구본':'🌍 Globe';$('back').textContent=ko?'✨ 성운으로 돌아가기':'✨ Back to the nebula'}
+let ovOpen=false;
+function openGlobe(on){ovOpen=on;$('ov').hidden=!on;const f=$('gframe'),url='chronicle/index.html?lang='+lg;if(on&&f.getAttribute('src')!==url)f.src=url;if(!on)born=performance.now();history.replaceState(null,'',on?'#globe':location.pathname+location.search)}
 function autoLabel(){$('auto').textContent=auto?'⏸':'▶';$('auto').setAttribute('aria-label',auto?t_().pause:t_().play)}
 $('lang').onclick=()=>{lg=lg==='ko'?'en':'ko';ui();caption();targets()};
 $('info').onclick=()=>$('src').hidden=!$('src').hidden;
@@ -184,9 +194,11 @@ cv.onpointerup=e=>{if(!ptr.down)return;const held=performance.now()-ptr.since;pt
  if(held>260){boom={x:ptr.x,y:ptr.y,p:34};show(i+1)}else if(ptr.moved<10){boom={x:ptr.x,y:ptr.y,p:26};show(i+1)}};
 cv.onpointercancel=cv.onpointerleave=()=>{ptr.on=ptr.down=false};cv.oncontextmenu=e=>e.preventDefault();
 $('auto').onclick=()=>{auto=!auto;timer=0;autoLabel()};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(trip)return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
+addEventListener('keydown',e=>{if(ovOpen)return;if(e.target.tagName==='INPUT')return;if(trip)return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
 ui();
+$('toGlobe').onclick=()=>openGlobe(true);$('back').onclick=()=>openGlobe(false);
 size();show(0,true);addEventListener('resize',size);requestAnimationFrame(frame);
 document.fonts.load('900 100px "Noto Sans KR"','순자서윤').then(()=>targets());
 window.__show=show;
+if(location.hash==='#globe')openGlobe(true);
 </script></body></html>

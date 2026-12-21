@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세계 이름 연대기</title>
+<meta name="claude:search" content="우주에서 내려다본 지구를 돌려 가며 나라별 아기 이름을 관측하는 사이트. 연도별 순위, 두 시기 비교, 이름 검색을 할 수 있다. baby name trends on a 3D globe.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;400;700;900&family=Orbitron:wght@500;800&display=swap">
+<style>
+/* 한 가지 세계(우주)로 고정. 배치: 첫 화면은 지구, 아래는 반투명 관측 패널 */
+:root{color-scheme:dark;--bg:#02040b;--card:rgba(13,22,42,.66);--ink:#e3eeff;--mute:#8d9fc2;--line:rgba(125,180,255,.18);--hud:#6fdcff;--f:#ff8fbb;--m:#79b4ff;--nodata:rgba(111,220,255,.12);--disp:"Orbitron","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h2{font-weight:200;font-size:clamp(24px,4vw,34px);letter-spacing:.04em;margin:0 0 14px}
+button,select,input{font:inherit;color:var(--ink);background:rgba(10,20,40,.7);border:1px solid var(--line);border-radius:3px;padding:7px 13px}
+select option{background:#0b1426}
+button{cursor:pointer}button:hover{border-color:var(--hud)}button[aria-pressed=true]{border-color:var(--hud);background:rgba(111,220,255,.18);box-shadow:0 0 14px rgba(111,220,255,.35) inset}
+:focus-visible{outline:2px solid var(--hud);outline-offset:2px}
+.sub,.note{color:var(--mute)}.note{font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px;min-width:0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<style>
+#orbit{position:relative;height:min(100svh,880px);min-height:600px;overflow:hidden}
+#gl,#fx{position:absolute;inset:0;width:100%;height:100%}#gl{touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}#fx{pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;padding:0 0 0 12px;text-align:left;line-height:1.15;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap}
+.lb::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--hud);box-shadow:0 0 9px 2px var(--hud)}
+.lb b{display:block;font-size:14px}.lb small{font-size:10px;color:#b9cdf0}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px clamp(16px,3vw,36px);pointer-events:none}
+.top>*{pointer-events:auto}
+h1{margin:0;font-weight:900;font-size:clamp(26px,4.4vw,52px);letter-spacing:.02em;line-height:1.1;text-shadow:0 0 30px rgba(90,170,255,.55)}
+.top p{margin:6px 0 0;font-weight:200;color:#bcd2f7}
+nav{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none;font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:3px;background:rgba(5,10,24,.6)}nav a:hover{border-color:var(--hud);color:var(--hud)}
+#tele{position:absolute;left:clamp(16px,3vw,36px);top:122px;white-space:pre;pointer-events:none;opacity:.8}
+/* 계기판 모서리 */
+.card{--k:linear-gradient(var(--hud),var(--hud));background:var(--k) 0 0/18px 2px,var(--k) 0 0/2px 18px,var(--k) 100% 0/18px 2px,var(--k) 100% 0/2px 18px,var(--k) 0 100%/18px 2px,var(--k) 0 100%/2px 18px,var(--k) 100% 100%/18px 2px,var(--k) 100% 100%/2px 18px,var(--card);background-repeat:no-repeat;border-radius:0;box-shadow:0 0 30px rgba(60,160,255,.12),inset 0 0 40px rgba(60,160,255,.07)}
+h2::before{content:"";display:inline-block;width:28px;height:2px;margin-right:12px;vertical-align:middle;background:var(--hud);box-shadow:0 0 10px var(--hud)}
+#cinfo{position:absolute;right:clamp(16px,3vw,36px);top:130px;width:310px;max-height:calc(100% - 250px);overflow:auto}
+#cinfo h3{margin:0;font-size:24px;font-weight:700}
+#cinfo ol{margin:4px 0 0;padding-left:20px}
+.coord{font:500 11px var(--disp);color:var(--hud);letter-spacing:.08em}
+.dock{position:absolute;left:clamp(16px,3vw,36px);right:clamp(16px,3vw,36px);bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;pointer-events:none}
+.dock>*{pointer-events:auto}
+#hero{display:flex;gap:18px;align-items:center}#hero b{display:block;font-size:20px;font-weight:700;line-height:1.3}#hero span{font:500 11px var(--disp);color:var(--mute)}
+@media(max-width:760px){#orbit{height:auto;min-height:0;overflow:visible;display:flow-root}#gl,#fx,#labels{height:600px;bottom:auto}#cinfo{position:relative;right:auto;top:auto;width:auto;max-height:none;margin:600px 16px 0}.dock{position:static;margin:12px 16px}.top p,#tele{display:none}}
+</style>
+<header id="orbit">
+<canvas id="gl" role="img" aria-label="회전하는 지구. 끌어서 돌리고 나라를 눌러 이름을 확인합니다."></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="labels"></div>
+<div class="top">
+<div><h1>세계 이름 연대기</h1><p>궤도에서 내려다본 아기들의 이름</p></div>
+<nav aria-label="바로가기"><a href="#time">연대기</a><a href="#find">이름 탐색</a><a href="#map">관측 목록</a><a href="#about">자료 출처</a></nav>
+</div>
+<div class="card" id="cinfo" aria-live="polite"></div>
+<div id="tele" class="coord" aria-hidden="true"></div>
+<div class="dock">
+<div class="card" id="hero"></div>
+<div>
+<div class="row" id="mlegend" style="margin-bottom:8px;max-width:640px"></div>
+<div class="row"><button id="mf" aria-pressed="true">여자 1위</button><button id="mm" aria-pressed="false">남자 1위</button><button id="spin" aria-pressed="true">자동 회전</button><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button></div>
+</div>
+</div>
+</header>
+<main class="wrap">
+<style>.wrap{max-width:1040px;margin:0 auto;padding:10px 16px 70px}section{scroll-margin-top:12px;margin-top:56px}</style>
+<style>
+.yearbox{display:flex;gap:12px;align-items:center;margin:14px 0}.yearbox input{flex:1;min-width:0;padding:0;accent-color:var(--hud);border:0;background:none}
+#yl{font:800 clamp(20px,4vw,34px) var(--disp);color:var(--hud);text-shadow:0 0 18px rgba(111,220,255,.6);min-width:5.6em;text-align:right}
+ol.rank{list-style:none;margin:8px 0 0;padding:0}
+ol.rank button{display:grid;grid-template-columns:26px 1fr auto 46px;gap:8px;width:100%;border:1px solid transparent;background:none;padding:5px 6px;text-align:left;position:relative;align-items:center}
+ol.rank button i{position:absolute;left:34px;bottom:1px;height:2px;box-shadow:0 0 8px currentColor}
+.n{color:var(--mute);font:500 12px var(--disp)}.nm{font-weight:700;overflow-wrap:anywhere}.c{color:var(--mute);font-size:12px}
+.d{font-size:11px;text-align:right;color:var(--mute)}.d.new{color:var(--f);font-weight:700}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--mute);font-size:11px}
+.cmp{display:flex;gap:6px;flex-wrap:wrap}.tag{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;background:rgba(10,20,40,.7)}
+.sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+#q{width:100%;font-size:20px;padding:13px}
+.hit{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;margin-top:8px}
+@media(max-width:520px){.hit{grid-template-columns:1fr}}
+#clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:10px;max-height:340px;overflow:auto}#clist button{text-align:left}
+</style>
+<section id="time">
+<h2>연대기</h2>
+<div class="row"><label>나라 <select id="place"></select></label><button id="play">▶ 연도 자동 넘기기</button></div>
+<div class="note" id="pnote" style="margin-top:6px"></div>
+<div class="yearbox"><button id="prev" aria-label="이전">‹</button><input type="range" id="yr" aria-label="연도"><button id="next" aria-label="다음">›</button><div id="yl"></div></div>
+<div class="two">
+<div class="card"><b style="color:var(--f)">여자 이름</b><ol class="rank" id="rf"></ol></div>
+<div class="card"><b style="color:var(--m)">남자 이름</b><ol class="rank" id="rm"></ol></div>
+</div>
+<h2>순위 흐름</h2>
+<div class="note">위 목록에서 이름을 누르면 그래프에 추가하거나 뺄 수 있어요. 선이 끊긴 구간은 공개된 순위 밖입니다.</div>
+<div class="card" style="margin-top:8px"><div class="cmp" id="legend"></div><div id="chart"></div></div>
+<h2>그때와 지금</h2>
+<div class="row"><select id="a" aria-label="비교 시기 1"></select><span>과</span><select id="b" aria-label="비교 시기 2"></select></div>
+<div class="two" style="margin-top:8px"><div class="card" id="ca"></div><div class="card" id="cb"></div></div>
+</section>
+
+<section id="find"><h2>이름 탐색</h2>
+<input id="q" placeholder="이름 입력: 서윤, 지훈, Olivia, Noah …" autocomplete="off" aria-label="이름 검색">
+<div class="note" style="margin-top:6px">외국 이름은 현지 로마자 표기로 검색하세요. 각 나라가 공개한 상위권(약 5~20위)에 든 기록만 찾습니다.</div><div id="hits"></div></section>
+<section id="map"><h2>관측 목록</h2><input id="cq" placeholder="나라 이름 검색 (예: 일본)" style="width:100%" aria-label="나라 검색"><div id="clist"></div></section>
+<section id="about"><h2>자료 출처</h2><details><summary class="note">나라별 통계 기관 보기</summary><div id="srcs"></div></details></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(async function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let P,W;
+const LANG=new URLSearchParams(location.search).get('lang')||((navigator.language||'').startsWith('ko')?'ko':'en'),EN=LANG!=='ko',tr=(ko,en)=>EN?en:ko;
+const RI=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'],RV=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'],RF=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+const rn=n=>{if(!EN||!/[가-힣]/.test(n))return n;const r=[...n].map(ch=>{const c=ch.charCodeAt(0)-44032;return c<0||c>11171?ch:RI[c/588|0]+RV[(c%588)/28|0]+RF[c%28]}).join('');return n+' '+r[0].toUpperCase()+r.slice(1)};
+if(EN){document.documentElement.lang='en';document.title='World Name Chronicle';
+ const set=(q,t)=>{const e=document.querySelector(q);if(e)e.textContent=t};
+ set('h1','World Name Chronicle');set('.top p','Baby names, seen from orbit');
+ ['Chronicle','Name search','Countries','Sources'].forEach((t,i)=>document.querySelectorAll('nav a')[i].textContent=t);
+ set('#mf','Girls No.1');set('#mm','Boys No.1');set('#spin','Auto spin');
+ set('#time h2','Chronicle');set('#time label','Country ');
+ const h=document.querySelectorAll('#time h2');h[1].textContent='Rank over time';h[2].textContent='Then and now';
+ const lab=document.querySelector('#time label');lab.textContent='Country ';const sl=document.createElement('select');sl.id='place';lab.appendChild(sl);
+ set('#play','▶ Play years');const b=document.querySelectorAll('#time .two .card>b');b[0].textContent='Girls';b[1].textContent='Boys';
+ set('#time h2+.note','Tap a name in the lists to add it to or remove it from the chart. Gaps mean it was outside the published ranking.');
+ set('#a+span','and');
+ set('#find h2','Name search');$('q').placeholder='Type a name: Olivia, Noah, 서윤 …';set('#q+.note','Only names that reached a published ranking are found.');
+ set('#map h2','Countries');$('cq').placeholder='Search a country';set('#about h2','Sources');set('#about summary','Show sources by country');}
+try{[P,W]=await Promise.all(['places.json','world.json'].map(u=>fetch(u).then(r=>r.json())))}
+catch(e){$('hero').textContent='자료를 불러오지 못했습니다. 새로고침해 주세요.';return}
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+P.forEach(p=>p.keys=Object.keys(p.years).sort((a,b)=>a-b));
+const kr=byId.kr;
+const ylab=(p,y)=>{const r=p.periods&&p.periods[y];if(r)return r[0]+'–'+String(r[1]).slice(2);if(p.kind==='decade')return y+tr('년대','s');return y+tr('년','')};
+const disp=(p,n)=>p.latin&&p.latin[n]?n+' '+p.latin[n]:rn(n);
+const DN=new Intl.DisplayNames([EN?'en':'ko'],{type:'region'}),cn=(c,f)=>{try{return EN?DN.of(c):f}catch(e){return f}};
+if(EN){const k=P.find(p=>p.id==='kr'),u=P.find(p=>p.id==='us');k.ko='South Korea';u.ko='United States';k.src='Supreme Court of Korea statistics (2008–2026); 1948–1998 via Financial News';k.note='1948–1998: top 10 by decade (ranks only). From 2008: top 20 every year. 2026 is provisional to December 19.';u.note='';
+ for(const c in W.latest)W.latest[c].ko=cn(c,W.latest[c].ko)}
+// 동점은 같은 순위
+const ranks=list=>list.map((e,i)=>{let j=i;if(e[1]!=null)while(j>0&&list[j-1][1]===e[1])j--;return j+1});
+
+$('hero').innerHTML=`<div><span>1948 KOREA</span><b style="color:var(--f)">${rn(kr.years[1948][0][0][0])}</b><b style="color:var(--m)">${rn(kr.years[1948][1][0][0])}</b></div><div aria-hidden="true">→</div><div><span>2026 KOREA</span><b style="color:var(--f)">${rn(kr.years[2026][0][0][0])}</b><b style="color:var(--m)">${rn(kr.years[2026][1][0][0])}</b></div>`;
+/* ---------- 시간 여행 ---------- */
+const sel=$('place');
+const others=P.filter(p=>p!==kr).sort((a,b)=>a.ko.localeCompare(b.ko,'ko'));
+sel.innerHTML=[kr,...others].map(p=>`<option value="${p.id}">${esc(p.ko)} (${p.keys[0]}~${p.keys.at(-1)})</option>`).join('');
+const COL=['#d1495b','#2a78b8','#d98e04','#2f9e73','#8a5cc2','#7a6a55','#c2579b','#3d5a80'];
+let place=kr,idx=kr.keys.length-1,picked=[],timer=null;
+function stop(){clearInterval(timer);timer=null;$('play').textContent=tr('▶ 연도 자동 넘기기','▶ Play years')}
+function setPlace(id){stop();place=byId[id];sel.value=id;idx=place.keys.length-1;
+ const last=place.years[place.keys[idx]];
+ picked=[0,1].flatMap(g=>last[g].slice(0,3).map(e=>({g,n:e[0]})));
+ $('yr').min=0;$('yr').max=idx;$('pnote').textContent=place.note||'';
+ const o=place.keys.map(y=>`<option value="${y}">${ylab(place,y)}</option>`).join('');
+ $('a').innerHTML=o;$('b').innerHTML=o;$('a').value=place.keys[0];$('b').value=place.keys[idx];
+ drawYear();drawChart();drawCmp();}
+function drawYear(){const y=place.keys[idx];$('yr').value=idx;$('yl').textContent=ylab(place,y);
+ [0,1].forEach(g=>{const L=place.years[y][g],R=ranks(L),prevY=place.keys[idx-1],prev=prevY?place.years[prevY][g]:null,PR=prev&&ranks(prev),max=Math.max(...L.map(e=>e[1]||0));
+  $(g?'rm':'rf').innerHTML=L.map(([n,c],i)=>{let d='';if(prev){const j=prev.findIndex(e=>e[0]===n);if(j<0)d=`<span class="d new">${tr('진입','new')}</span>`;else{const k=PR[j]-R[i];d=`<span class="d">${k>0?'▲'+k:k<0?'▼'+-k:'–'}</span>`}}else d='<span></span>';
+   const on=picked.some(x=>x.g===g&&x.n===n);
+   return `<li><button data-g="${g}" data-n="${esc(n)}" aria-pressed="${on}"><span class="n">${R[i]}</span><span class="nm">${esc(disp(place,n))}</span><span class="c">${c?c.toLocaleString()+tr('명',''):''}</span>${d}${c?`<i style="width:${c/max*40}%;background:var(--${g?'m':'f'})"></i>`:''}</button></li>`}).join('')||`<li class="note">${tr('자료 없음','No data')}</li>`;});}
+function series(p,g,n){return p.keys.map(y=>{const L=p.years[y][g],i=L.findIndex(e=>e[0]===n);return i<0?null:ranks(L)[i]})}
+function drawChart(){
+ $('legend').innerHTML=picked.map((x,i)=>`<button class="tag" data-i="${i}" title="${tr('그래프에서 빼기','Remove')}"><span class="sw" style="background:${COL[i%8]}"></span>${esc(disp(place,x.n))} <span class="c">${x.g?tr('남','M'):tr('여','F')}</span> ×</button>`).join('');
+ const W0=Math.max(320,$('chart').clientWidth||900),H=280,l=34,r=12,t=14,b=26,K=place.keys,n=K.length;
+ const maxR=Math.max(5,...K.flatMap(y=>place.years[y].map(L=>L.length)));
+ const y0=+K[0],y1=+K[n-1],XY=y=>y1===y0?W0/2:l+(y-y0)*(W0-l-r)/(y1-y0),X=i=>XY(+K[i]),Y=k=>t+(k-1)*(H-t-b)/(maxR-1);
+ let s='';for(let k=1;k<=maxR;k+=(k===1?4:5))s+=`<line x1="${l}" x2="${W0-r}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="2" y="${Y(k)+4}">${tr(k+'위','#'+k)}</text>`;
+ const step=[1,2,5,10,20,50].find(d=>(y1-y0)/d<=(W0-l)/52)||100;
+ for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step){const x=XY(y);s+=`<text x="${x}" y="${H-6}" text-anchor="${x>W0-30?'end':x<50?'start':'middle'}">${y}</text>`}
+ picked.forEach((x,j)=>{const v=series(place,x.g,x.n),c=COL[j%8];let d='',pen=false;v.forEach((k,i)=>{if(k==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(k).toFixed(1);pen=true;s+=`<circle cx="${X(i)}" cy="${Y(k)}" r="${n>60?1.6:3}" fill="${c}"><title>${esc(x.n)} · ${ylab(place,K[i])} · ${tr(k+'위','#'+k)}</title></circle>`});s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2" ${x.g?'':'stroke-dasharray="6 3"'}/>`});
+ s+=`<line x1="${X(idx)}" x2="${X(idx)}" y1="${t}" y2="${H-b}" stroke="var(--ink)" opacity=".35"/>`;
+ $('chart').innerHTML=`<svg viewBox="0 0 ${W0} ${H}" role="img" aria-label="rank">${s}</svg><div class="note">${tr('점선은 여자 이름, 실선은 남자 이름','Dashed: girls. Solid: boys.')}</div>`;}
+function drawCmp(){[['a','ca'],['b','cb']].forEach(([s,c])=>{const y=$(s).value,v=place.years[y];
+ $(c).innerHTML=`<div class="serif" style="font-size:20px">${ylab(place,y)}</div>`+[0,1].map(g=>`<div style="margin-top:6px"><b style="color:var(--${g?'m':'f'})">${g?tr('남','M'):tr('여','F')}</b> ${v[g].slice(0,10).map((e,i)=>`${i+1}. ${esc(disp(place,e[0]))}`).join(' · ')}</div>`).join('')})}
+sel.onchange=()=>setPlace(sel.value);
+$('yr').oninput=()=>{idx=+$('yr').value;drawYear();drawChart()};
+const go=d=>{stop();idx=Math.min(place.keys.length-1,Math.max(0,idx+d));drawYear();drawChart()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('play').onclick=()=>{if(timer){stop();return}if(idx===place.keys.length-1)idx=0;drawYear();$('play').textContent=tr('❚❚ 멈춤','❚❚ Pause');timer=setInterval(()=>{if(idx>=place.keys.length-1){stop();return}idx++;drawYear();drawChart()},place.keys.length>60?350:800)};
+['rf','rm'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g,n=b.dataset.n,i=picked.findIndex(x=>x.g===g&&x.n===n);if(i<0){picked.push({g,n});if(picked.length>8)picked.shift()}else picked.splice(i,1);drawYear();drawChart()});
+$('legend').onclick=e=>{const b=e.target.closest('button');if(!b)return;picked.splice(+b.dataset.i,1);drawYear();drawChart()};
+$('a').onchange=$('b').onchange=drawCmp;
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawChart,150)});
+
+/* ---------- 지구 ---------- */
+const HIST={KR:'kr',US:'us',FR:'fr',NO:'no',CA:'ca',GB:'ew',IE:'ie',AT:'at',NZ:'nz',SE:'se',PL:'pl',DK:'dk',CH:'ch',CL:'cl',ZA:'za',BG:'bg',MD:'md',NL:'nl',LU:'lu',IT:'it',TR:'tr',BE:'be',SI:'si',HU:'hu',CZ:'cz',PT:'pt',JO:'jo',HR:'hr',LI:'li',PH:'ph',KZ:'kz',AM:'am',RW:'rw'};
+const L=W.latest;
+for(const [c,id] of Object.entries(HIST)){const p=byId[id];if(!p)continue;L[c]=L[c]||{ko:p.ko};L[c].hist=id;
+ const y=p.keys.at(-1),yr=p.periods&&p.periods[y]?p.periods[y][1]:+y;
+ [['f',0],['m',1]].forEach(([k,g])=>{const list=p.years[y][g];if(list.length&&(!L[c][k]||!L[c][k].y||yr>=L[c][k].y))L[c][k]={y:yr,n:list.slice(0,5).map(e=>e[0]),official:id}})}
+const GL={'소피아':'Sofia','무함마드':'Muhammad','노아':'Noah','엠마':'Emma','올리비아':'Olivia','아멜리아':'Amelia','루카':'Luca','마테오':'Mateo','파티마':'Fatima','마리아':'Maria'},gl_=k=>EN?(GL[k]||rn(k)):k;
+const GROUP={'소피아':['sofia','sophia','sofiia','sofiya','sofija','zofia','sofie'],'무함마드':['muhammad','mohamed','mohammed','mohammad','muhamad','muhamed','mukhammed','muhammed'],'노아':['noah','noa','noel_x'],'엠마':['emma','ema'],'올리비아':['olivia'],'아멜리아':['amelia'],'루카':['luca','luka','luke'],'마테오':['mateo','matteo'],'파티마':['fatima','fatma','fatemeh','fatoumata','fatou'],'마리아':['maria','mariam','maryam','mariem']};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const gkey=n=>{const x=norm(n);for(const [k,v] of Object.entries(GROUP))if(v.includes(x))return k;return n};
+let G='f',cur='KR',focusKey=null,colorOf={},feats=[],byC={},anchors=[],initGlobe;
+const HUE=['#ff5d8f','#45c8ff','#ffc24b','#52e0a4','#b48cff','#ff8a5c'];
+const view={lon:127,lat:28,zoom:1,spin:!matchMedia('(prefers-reduced-motion:reduce)').matches,target:null};
+let over,overDirty=true,glReady=false,labelsDirty=true;
+const nameOf=c=>{const v=L[c]&&L[c][G];return v&&v.n[0]};
+function flags(v){if(!v)return'';const a=[];if(v.official)a.push(tr('공식 통계','official'));else{a.push(tr('위키백과 정리','via Wikipedia'));if(v.u)a.push(tr('비공식','unofficial'));if(v.pop)a.push(tr('전체 인구 기준','whole population'));if(!v.y)a.push(tr('연도 불명','year unknown'));else if(v.old)a.push(tr('오래된 자료','older data'))}if(v.y)a.unshift(v.y+tr('년',''));return a.join(' · ')}
+function panel(){const d=L[cur],a=byC[cur];
+ $('cinfo').innerHTML=d?`${a?`<div class="coord">${Math.abs(a[1]).toFixed(1)}°${a[1]<0?'S':'N'}  ${Math.abs(a[0]).toFixed(1)}°${a[0]<0?'W':'E'}</div>`:''}<h3>${esc(d.ko)}</h3>${[['f',tr('여자','Girls'),'f'],['m',tr('남자','Boys'),'m']].map(([k,t,col])=>{const v=d[k];return `<div style="margin-top:8px"><b style="color:var(--${col})">${t}</b>${v?`<ol>${v.n.map(n=>`<li>${esc(rn(n))}</li>`).join('')}</ol>`:`<div>${tr('자료 없음','No data')}</div>`}<div class="note">${esc(flags(v))}${v&&v.src&&/^https?:/.test(v.src)?` · <a href="${esc(v.src)}" target="_blank" rel="noopener" style="color:var(--hud)">${tr('출처','source')}</a>`:''}</div></div>`}).join('')}${d.hist?`<button data-go="${d.hist}" style="margin-top:10px;width:100%">${tr('연도별 흐름 보기 ↓','See the timeline ↓')}</button>`:''}`:`<h3>${tr('자료 없음','No data')}</h3><div class="note">${tr('이 지역의 이름 통계는 찾지 못했습니다.','No name statistics found for this area.')}</div>`;}
+$('cinfo').onclick=e=>{const id=e.target.dataset.go;if(!id)return;setPlace(id);$('time').scrollIntoView()};
+function select(c,fly){cur=c;overDirty=labelsDirty=true;panel();const a=byC[c];if(fly&&a){view.target=[a[0],Math.max(-55,Math.min(55,a[1]))];view.spin=false;$('spin').setAttribute('aria-pressed',false)}}
+function legend(){const cnt={};for(const c in L){const n=nameOf(c);if(n){const k=gkey(n);cnt[k]=(cnt[k]||0)+1}}
+ const top=Object.entries(cnt).filter(e=>e[1]>2).sort((a,b)=>b[1]-a[1]).slice(0,5);colorOf=Object.fromEntries(top.map((e,i)=>[e[0],HUE[i]]));
+ $('mlegend').innerHTML=top.map(([k,n])=>`<button class="tag" data-k="${esc(k)}" aria-pressed="${focusKey===k}"><span class="sw" style="background:${colorOf[k]}"></span>${esc(gl_(k))} ${tr(n+'개국','· '+n)}</button>`).join('');}
+$('mlegend').onclick=e=>{const b=e.target.closest('button');if(!b)return;focusKey=focusKey===b.dataset.k?null:b.dataset.k;legend();overDirty=labelsDirty=true};
+function drawList(){const q=$('cq').value.trim();
+ $('clist').innerHTML=Object.entries(L).filter(([c,d])=>d[G]&&d.ko.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a[1].ko.localeCompare(b[1].ko,'ko')).map(([c,d])=>`<button data-c="${c}"><span class="c">${esc(d.ko)}</span><br><span class="nm">${esc(rn(d[G].n[0]))}</span></button>`).join('')||`<span class="note">${tr('해당하는 나라가 없습니다.','No matching country.')}</span>`}
+$('cq').oninput=drawList;
+$('clist').onclick=e=>{const b=e.target.closest('button');if(b){select(b.dataset.c,true);$('orbit').scrollIntoView()}};
+['mf','mm'].forEach(id=>$(id).onclick=()=>{G=id[1];focusKey=null;$('mf').setAttribute('aria-pressed',G==='f');$('mm').setAttribute('aria-pressed',G==='m');legend();drawList();overDirty=labelsDirty=true});
+$('spin').onclick=()=>{view.spin=!view.spin;view.target=null;$('spin').setAttribute('aria-pressed',view.spin)};
+$('zin').onclick=()=>view.zoom=Math.min(3,view.zoom*1.3);$('zout').onclick=()=>view.zoom=Math.max(.7,view.zoom/1.3);
+
+function stars(){const c=$('stars'),w=c.width=innerWidth,h=c.height=innerHeight,x=c.getContext('2d');let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const neb=(px,py,R,col)=>{const g=x.createRadialGradient(px,py,0,px,py,R);g.addColorStop(0,col);g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,w,h)};
+ neb(w*.1,h*.15,w*.5,'rgba(80,60,170,.20)');neb(w*.9,h*.85,w*.55,'rgba(20,110,160,.18)');
+ for(let i=0;i<w*h/1500;i++){const big=r()>.985;x.globalAlpha=.25+r()*.75;x.fillStyle=r()>.85?'#9fc6ff':'#fff';x.beginPath();x.arc(r()*w,r()*h,big?1.5:r()*.8+.2,0,7);x.fill()}}
+stars();addEventListener('resize',stars);
+
+initGlobe=async function(){
+ legend();drawList();panel();
+ const gl=$('gl').getContext('webgl',{premultipliedAlpha:true,alpha:true,preserveDrawingBuffer:true});
+ let topo;try{topo=await fetch('countries.json').then(r=>r.json())}catch(e){return}
+ const ISO=W.iso;
+ feats=topojson.feature(topo,topo.objects.countries).features.filter(f=>f.properties.name!=='Antarctica');
+ feats.forEach(f=>{f.c=ISO[f.id]||(f.properties.name==='Kosovo'?'XK':'');if(!f.c||byC[f.c])return;
+  let g=f.geometry;if(g.type==='MultiPolygon'){const best=g.coordinates.reduce((a,b)=>d3.geoArea({type:'Polygon',coordinates:b})>d3.geoArea({type:'Polygon',coordinates:a})?b:a);g={type:'Polygon',coordinates:best}}
+  byC[f.c]=d3.geoCentroid(g)});
+ if(byC.US)byC.US=[-98,39];if(byC.FR)byC.FR=[2,47];
+ const order=['KR','JP','US','GB','FR','BR','IN','CN','EG','RU','AU','MX','TR','ZA','AR','DE','CA','NG','ID','IT','ES','IR','SE','PE','KZ','SA','NZ','CO','PL','PH'];
+ anchors=[...order,...Object.keys(L).filter(c=>!order.includes(c))].filter(c=>byC[c]&&L[c]);
+ panel();
+ if(!gl){$('cinfo').insertAdjacentHTML('beforeend',`<p class="note">${tr('이 브라우저에서는 3D 지구를 표시할 수 없습니다.','This browser cannot show the 3D globe.')}</p>`);return}
+ const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+ const fs=`precision highp float;uniform sampler2D day,night,over;uniform vec2 c;uniform float R,lon0,lat0,tm;
+ const float PI=3.14159265;
+ void main(){vec2 p=(gl_FragCoord.xy-c)/R;float r=length(p);vec3 sun=normalize(vec3(-.55,.42,.72));
+  if(r>1.){float a=exp(-(r-1.)*17.)*.85+exp(-(r-1.)*4.)*.18;float lit=.35+.65*smoothstep(-.6,.9,dot(normalize(vec3(p,0.)),sun));vec3 col=vec3(.25,.62,1.)*a*lit;gl_FragColor=vec4(col,a*lit);return;}
+  float z=sqrt(1.-r*r);vec3 v=vec3(p,z);
+  float y=v.y*cos(lat0)+v.z*sin(lat0),zz=-v.y*sin(lat0)+v.z*cos(lat0);
+  float lat=asin(clamp(y,-1.,1.)),lon=atan(v.x,zz)+lon0;
+  vec2 uv=vec2(fract(lon/(2.*PI)+.5),.5-lat/PI);
+  float d=dot(v,sun),k=smoothstep(-.18,.35,d);
+  vec3 dc=texture2D(day,uv).rgb*(.28+.95*max(d,0.));
+  vec3 nl=texture2D(night,uv).rgb;vec3 nc=nl*1.25+texture2D(day,uv).rgb*.16;
+  vec3 col=mix(nc,dc,k);
+  vec4 o=texture2D(over,uv);col=mix(col,o.rgb,o.a);
+  vec2 g=abs(fract(vec2(lon,lat)*(12./PI))-.5);float grid=smoothstep(.482,.5,max(g.x,g.y));
+  float sy=1.25-mod(tm*.22,3.2);float band=exp(-abs(p.y-sy)*26.)*step(0.,p.y-sy)+exp(-abs(p.y-sy)*140.);
+  col+=vec3(.25,.8,1.)*(grid*(.10+.5*band)+band*.16);
+  float rim=pow(1.-z,2.6);col+=vec3(.25,.6,1.)*rim*(.35+.65*k);
+  float edge=smoothstep(1.,1.-1.5/R,r);gl_FragColor=vec4(col*edge,edge);}`;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ const U=n=>gl.getUniformLocation(pr,n);
+ const tex=(unit,name)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([6,14,30,name==='over'?0:255]));gl.uniform1i(U(name),unit);return t};
+ const T={day:tex(0,'day'),night:tex(1,'night'),over:tex(2,'over')},max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+ const upload=(unit,t,src)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)};
+ [['earth-day.jpg',0,T.day],['earth-night.jpg',1,T.night]].forEach(([u,i,t])=>{const im=new Image();im.onload=()=>{let s=im;if(im.width>max){s=document.createElement('canvas');s.width=max;s.height=max/2;s.getContext('2d').drawImage(im,0,0,max,max/2)}upload(i,t,s)};im.src=u});
+ over=document.createElement('canvas');over.width=Math.min(2048,max);over.height=over.width/2;
+ const ox=over.getContext('2d'),path=d3.geoPath(d3.geoEquirectangular().scale(over.width/(2*Math.PI)).translate([over.width/2,over.height/2]).precision(.3),ox);
+ function paint(){ox.clearRect(0,0,over.width,over.height);
+  for(const f of feats){const n=nameOf(f.c),hit=focusKey&&n&&gkey(n)===focusKey,sel=f.c&&f.c===cur;ox.beginPath();path(f);
+   if(hit){ox.fillStyle=colorOf[focusKey]+'b0';ox.fill()}
+   if(sel){ox.fillStyle='rgba(111,220,255,.30)';ox.fill()}
+   ox.strokeStyle=sel?'#bff2ff':'rgba(150,205,255,.34)';ox.lineWidth=sel?2.6:.8;ox.stroke()}
+  upload(2,T.over,over)}
+ const cv=$('gl'),fx=$('fx'),f2=fx.getContext('2d'),lab=$('labels');
+ let w=0,h=0,cx=0,cy=0,R=1,dpr=1;
+ function size(){dpr=Math.min(devicePixelRatio||1,1.6);w=cv.clientWidth;h=cv.clientHeight;cv.width=fx.width=w*dpr;cv.height=fx.height=h*dpr;gl.viewport(0,0,cv.width,cv.height);labelsDirty=true}
+ size();addEventListener('resize',size);
+ const rad=Math.PI/180;
+ function project(lon,lat){const a=(lon-view.lon)*rad,b=lat*rad,p=view.lat*rad,x=Math.cos(b)*Math.sin(a),y=Math.sin(b),z=Math.cos(b)*Math.cos(a);return [cx+x*R,cy-(y*Math.cos(p)-z*Math.sin(p))*R,y*Math.sin(p)+z*Math.cos(p)]}
+ function unproject(px,py){const x=(px-cx)/R,y0=(cy-py)/R,r=x*x+y0*y0;if(r>1)return null;const z0=Math.sqrt(1-r),p=view.lat*rad,y=y0*Math.cos(p)+z0*Math.sin(p),z=-y0*Math.sin(p)+z0*Math.cos(p);return [((view.lon+Math.atan2(x,z)/rad+540)%360)-180,Math.asin(y)/rad]}
+ const pool=Array.from({length:16},()=>{const b=document.createElement('button');b.className='lb';b.onclick=()=>select(b.dataset.c,true);lab.appendChild(b);return b});
+ function labels(){const boxes=[],wide=w>760;let n=0;const limit=wide?14:7;
+  for(const c of [cur,...anchors.filter(c=>c!==cur)]){if(n>=limit)break;const a=byC[c],nm=nameOf(c);if(!a||!nm||(focusKey&&gkey(nm)!==focusKey))continue;const [x,y,z]=project(a[0],a[1]);if(z<.38)continue;
+   const bw=Math.max(70,nm.length*9+20),bx=[x,y-18,x+bw,y+18];
+   if(x<4||x+bw>w-4||y<(wide?110:90)||y>h-(wide?120:20)||(wide&&x+bw>w-360&&y<h-150)||boxes.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]))continue;
+   boxes.push(bx);const el=pool[n++];el.hidden=false;el.dataset.c=c;const html=`<b>${esc(rn(nm))}</b><small>${esc(L[c].ko)}</small>`;if(el._h!==html)el.innerHTML=el._h=html;el.style.transform=`translate(${x}px,${y-17}px)`}
+  for(;n<pool.length;n++)pool[n].hidden=true}
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,born=performance.now();let t0=performance.now(),sat=0,visible=true,drag=null;
+ new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(cv);
+ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-t0)/1000);t0=t;if(!visible)return;
+  if(view.target){const dl=((view.target[0]-view.lon+540)%360)-180,dp=view.target[1]-view.lat,k=Math.min(1,dt*4);view.lon+=dl*k;view.lat+=dp*k;if(Math.abs(dl)+Math.abs(dp)<.2)view.target=null}
+  else if(view.spin&&!drag){view.lon=((view.lon+dt*3+540)%360)-180;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)sat+=dt*.25}
+  const wide=w>760;cx=wide?w*.42:w/2;cy=wide?h*.54:h*.55;R=Math.min(w*(wide?.3:.43),h*.36)*view.zoom*(still?1:1-.55*Math.pow(1-Math.max(0,Math.min(1,(t-born)/1600)),3));
+  if(overDirty){paint();overDirty=false}
+  gl.uniform2f(U('c'),cx*dpr,(h-cy)*dpr);gl.uniform1f(U('R'),R*dpr);gl.uniform1f(U('lon0'),view.lon*rad);gl.uniform1f(U('lat0'),view.lat*rad);gl.uniform1f(U('tm'),still?9:t/1000);gl.drawArrays(gl.TRIANGLES,0,3);
+  f2.setTransform(dpr,0,0,dpr,0,0);f2.clearRect(0,0,w,h);
+  const rx=R*1.38,ry=R*.36,tilt=-.32,ct=Math.cos(tilt),st=Math.sin(tilt),pt=a=>[cx+rx*Math.cos(a)*ct-ry*Math.sin(a)*st,cy+rx*Math.cos(a)*st+ry*Math.sin(a)*ct];
+  const hidden=(a,q)=>Math.sin(a)<0&&Math.hypot(q[0]-cx,q[1]-cy)<R;
+  f2.lineWidth=1;f2.strokeStyle='rgba(111,220,255,.34)';f2.setLineDash([2,6]);f2.beginPath();let pen=false;
+  for(let i=0;i<=180;i++){const a=i/180*Math.PI*2,q=pt(a);if(hidden(a,q)){pen=false;continue}pen?f2.lineTo(q[0],q[1]):f2.moveTo(q[0],q[1]);pen=true}f2.stroke();f2.setLineDash([]);
+  const q=pt(sat+1);if(!hidden(sat+1,q)){f2.fillStyle='#dff8ff';f2.shadowColor='#6fdcff';f2.shadowBlur=12;f2.beginPath();f2.arc(q[0],q[1],3,0,7);f2.fill();f2.shadowBlur=0}
+  scifi(t);labels()}
+ // 홀로그램 요소: 눈금 고리, 같은 이름을 잇는 광선, 조준 표시, 유성
+ function lift(ll,alt){const [x,y,z]=project(ll[0],ll[1]);const X=cx+(x-cx)*alt,Y=cy+(y-cy)*alt;return [X,Y,z>0||Math.hypot(X-cx,Y-cy)>R]}
+ let linkKey='',links=[];
+ function scifi(t){const s=still?0:t/1000,line=(x1,y1,x2,y2)=>{f2.beginPath();f2.moveTo(x1,y1);f2.lineTo(x2,y2);f2.stroke()},arc=(r,a,b)=>{f2.beginPath();f2.arc(cx,cy,r,a,b);f2.stroke()};
+  f2.strokeStyle='rgba(111,220,255,.28)';f2.lineWidth=1;
+  for(let i=0;i<120;i++){const a=i/120*Math.PI*2+s*.03,r1=R*1.11,r2=r1+(i%10?4:10);line(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1,cx+Math.cos(a)*r2,cy+Math.sin(a)*r2)}
+  f2.strokeStyle='rgba(111,220,255,.6)';f2.lineWidth=2;
+  for(let i=0;i<3;i++){const a=-s*.12+i*Math.PI*2/3;arc(R*1.19,a,a+.55)}
+  const nm=nameOf(cur),key=G+cur;
+  if(key!==linkKey){linkKey=key;links=nm?Object.keys(L).filter(c=>c!==cur&&byC[c]&&nameOf(c)&&gkey(nameOf(c))===gkey(nm)).slice(0,14):[]}
+  const a=byC[cur];if(!a)return;
+  const col=G==='f'?'255,143,187':'121,180,255';
+  links.forEach((c,i)=>{const ip=d3.geoInterpolate(a,byC[c]),h=.04+d3.geoDistance(a,byC[c])*.07,pos=u=>lift(ip(u),1+h*Math.sin(Math.PI*u));
+   f2.strokeStyle=`rgba(${col},.6)`;f2.lineWidth=1.6;f2.beginPath();let pen=false;
+   for(let k=0;k<=40;k++){const q=pos(k/40);if(!q[2]){pen=false;continue}pen?f2.lineTo(q[0],q[1]):f2.moveTo(q[0],q[1]);pen=true}f2.stroke();
+   const q=pos((s*.3+i*.13)%1);if(q[2]){f2.fillStyle='#fff';f2.shadowColor=`rgb(${col})`;f2.shadowBlur=10;f2.beginPath();f2.arc(q[0],q[1],2.2,0,7);f2.fill();f2.shadowBlur=0}});
+  const [x,y,z]=project(a[0],a[1]);
+  if(z>.15){f2.strokeStyle='#bff2ff';f2.lineWidth=1.3;const p=(s*.8)%1;
+   for(let i=0;i<4;i++){const b=s*.9+i*Math.PI/2;f2.beginPath();f2.arc(x,y,19,b,b+.8);f2.stroke()}
+   f2.strokeStyle=`rgba(191,242,255,${1-p})`;f2.beginPath();f2.arc(x,y,8+p*30,0,7);f2.stroke();
+   const el=$('cinfo');if(w>760){const px=el.offsetLeft,py=el.offsetTop+40;f2.strokeStyle='rgba(111,220,255,.55)';f2.setLineDash([5,4]);f2.lineDashOffset=-s*18;f2.beginPath();f2.moveTo(x+22,y);f2.lineTo(px-44,py);f2.lineTo(px,py);f2.stroke();f2.setLineDash([])}}
+  const m=(s%7)/.9;if(m<1&&!still){const n=Math.floor(s/7),mx=w*((n*.37)%1)+m*260,my=h*((n*.23)%.4)+m*110,g=f2.createLinearGradient(mx-90,my-38,mx,my);g.addColorStop(0,'transparent');g.addColorStop(1,'rgba(220,245,255,'+(1-m)+')');f2.strokeStyle=g;f2.lineWidth=1.6;line(mx-90,my-38,mx,my)}
+  $('tele').textContent=`${tr('관측 지점','View')} ${view.lat.toFixed(1)}° / ${view.lon.toFixed(1)}°   ${tr('배율','zoom')} ${view.zoom.toFixed(1)}×${links.length?`   ${tr('같은 1위 이름 '+links.length+'개국','same No.1 name: '+links.length)}`:''}`}
+
+ cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};view.target=null;cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!drag)return;const k=57/R;view.lon=((view.lon-(e.clientX-drag.x)*k+540)%360)-180;view.lat=Math.max(-70,Math.min(70,view.lat+(e.clientY-drag.y)*k));drag.x=e.clientX;drag.y=e.clientY};
+ cv.onpointerup=e=>{if(!drag)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy);drag=null;if(moved>6)return;const b=cv.getBoundingClientRect(),ll=unproject(e.clientX-b.left,e.clientY-b.top);if(!ll)return;const f=feats.find(f=>d3.geoContains(f,ll));if(f&&f.c){select(f.c,false);view.spin=false;$('spin').setAttribute('aria-pressed',false)}};
+ cv.onpointercancel=()=>drag=null;
+ window.__globe={view,project,select,ready:true};
+ requestAnimationFrame(frame);
+};
+/* ---------- 이름 검색 ---------- */
+const INDEX=new Map();
+P.forEach(p=>p.keys.forEach(y=>[0,1].forEach(g=>p.years[y][g].forEach(([n])=>{
+ const alias=[n];if(p.latin&&p.latin[n])alias.push(p.latin[n]);
+ alias.forEach(a=>{const k=norm(a);if(!INDEX.has(k))INDEX.set(k,new Map());INDEX.get(k).set(p.id+'|'+g+'|'+n,1)})}))));
+function find(){const q=norm($('q').value);if(!q){$('hits').innerHTML=chips(['서윤','도윤','지훈','영자','Olivia','Noah','Sofia','Muhammad']);return}
+ const m=INDEX.get(q);
+ if(!m){const sug=[...INDEX.keys()].filter(k=>k.startsWith(q)).slice(0,12);
+  $('hits').innerHTML=`<p>${tr(`'${esc($('q').value)}'은(는) 공개된 상위 순위에서 찾지 못했습니다. 없는 이름이라는 뜻은 아니고, 순위권 밖이라는 뜻입니다.`,`'${esc($('q').value)}' was not found in the published rankings.`)}</p>`+(sug.length?chips(sug.map(k=>[...INDEX.get(k).keys()][0].split('|')[2])):'');return}
+ const rows=[...m.keys()].map(k=>{const [id,g,n]=k.split('|'),p=byId[id],v=series(p,+g,n),have=p.keys.filter((y,i)=>v[i]!=null);
+  return {p,g:+g,n,v,have,best:Math.min(...v.filter(x=>x!=null))}}).sort((a,b)=>(b.p===kr)-(a.p===kr)||a.best-b.best||b.have.length-a.have.length);
+ $('hits').innerHTML=`<p class="sub">${tr(new Set(rows.map(r=>r.p.id)).size+'개 국가·지역에서 순위에 올랐습니다.','Ranked in '+new Set(rows.map(r=>r.p.id)).size+' countries.')}</p>`+rows.map(r=>{const K=r.p.keys,y0=+K[0],y1=+K.at(-1),max=20,X=i=>y1===y0?75:4+(+K[i]-y0)*142/(y1-y0),Y=k=>4+(k-1)*32/(max-1);
+  return `<div class="card hit"><div><b>${esc(r.p.ko)}</b> · ${esc(disp(r.p,r.n))} <span class="c">${r.g?tr('남','M'):tr('여','F')}</span><br><span class="note">${tr('최고 '+r.best+'위 · 순위권','Best #'+r.best+' · ranked')} ${ylab(r.p,r.have[0])}~${ylab(r.p,r.have.at(-1))} (${r.have.length}${tr('개 시기',' periods')})</span></div><svg viewBox="0 0 150 40" aria-hidden="true">${r.v.map((k,i)=>k==null?'':`<circle cx="${X(i)}" cy="${Y(k)}" r="1.8" style="fill:var(--${r.g?'m':'f'})"/>`).join('')}</svg></div>`}).join('')}
+const chips=a=>`<div class="row" style="margin-top:10px">${a.map(n=>`<button data-q="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+$('q').oninput=find;$('hits').onclick=e=>{const q=e.target.dataset.q;if(q){$('q').value=q;find()}};
+
+$('srcs').innerHTML=(EN?`<p class="note">Each body publishes its own ranking, so counts are not directly comparable. Korea: Supreme Court statistics. United States: Social Security Administration. Other countries on the globe: Wikipedia, 'List of most popular given names' (CC BY-SA 4.0, compiled in ugerhard-git/geo-apps). Borders: Natural Earth. Earth imagery: NASA (three-globe).</p>`:`<p class="note">각 기관이 공개한 순위입니다. 집계 방식(신생아/생존 인구, 표기 묶음 등)이 달라 나라끼리 인원수를 직접 비교하기는 어렵습니다. 한국은 대법원 통계, 미국은 Social Security Administration 자료입니다. 지도 화면의 그 밖의 나라는 위키백과 'List of most popular given names'(CC BY-SA 4.0, ugerhard-git/geo-apps 정리본)를 사용했습니다. 국경은 Natural Earth 자료를 따르며, 지구 사진은 NASA 영상(three-globe 배포본)입니다.</p>`)+[kr,...others].map(p=>`<div class="card" style="margin-top:6px"><b>${esc(p.ko)}</b><div class="note">${esc(p.src)}<br>${p.keys[0]}~${p.keys.at(-1)}</div></div>`).join('');
+
+setPlace('kr');find();initGlobe();
+})();
+</script>
+</body>
+</html>

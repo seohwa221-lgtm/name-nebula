@@ -1,0 +1,21 @@
+/* 생체발광 + 홀로그램. 두 화면 공통 */
+:root{--bio:#4dfbe0;--sky:#5ab8ff;--vio:#b07bff;--bloom:#ff6fd8;--hud:#4dfbe0;--cy:#4dfbe0;--vi:#b07bff;--pk:#ff6fd8;--line:rgba(77,251,224,.24);--card:rgba(6,30,40,.58);--bg:#01060b}
+html body{background:radial-gradient(90% 60% at 50% 108%,#0a4a55 0,transparent 70%),radial-gradient(60% 50% at 8% 8%,#2a1257 0,transparent 70%),radial-gradient(50% 45% at 95% 30%,#053f45 0,transparent 70%),#01060b;background-attachment:fixed}
+html button,html nav a,html select,html input:not([type=range]){border-radius:16px 4px 16px 4px;border:1px solid rgba(77,251,224,.38);background:linear-gradient(135deg,rgba(77,251,224,.14),rgba(90,184,255,.07) 45%,rgba(176,123,255,.16));color:#eafffb;box-shadow:0 0 12px rgba(77,251,224,.18),inset 0 0 14px rgba(77,251,224,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html select option{background:#062029}
+html button,html nav a{position:relative;overflow:hidden;cursor:pointer;transition:transform .18s cubic-bezier(.2,2.4,.4,1),box-shadow .25s,border-color .25s;-webkit-tap-highlight-color:transparent}
+html button::after,html nav a::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(190,255,244,.5),transparent);pointer-events:none}
+html button:hover,html nav a:hover{border-color:var(--bio);color:#fff;box-shadow:0 0 26px rgba(77,251,224,.6),inset 0 0 18px rgba(77,251,224,.3);transform:translateY(-2px)}
+html button:hover::after,html nav a:hover::after{left:130%;transition:left .6s}
+html button:active,html nav a:active{transform:scale(.9)}
+html button[aria-pressed=true]{border-color:var(--bio);background:linear-gradient(135deg,rgba(77,251,224,.38),rgba(176,123,255,.3));box-shadow:0 0 20px rgba(77,251,224,.55),inset 0 0 16px rgba(190,255,244,.3)}
+html button.lb,html ol.rank button{background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+html button.lb{position:absolute}html button.lb:hover,html button.lb:active{transform-origin:left}
+html button.lb::after,html ol.rank button::after{display:none}
+html ol.rank button[aria-pressed=true]{background:linear-gradient(90deg,rgba(77,251,224,.22),rgba(176,123,255,.08));border-color:var(--line)}
+html .card,html #src{border:1px solid var(--line);border-radius:22px 6px 22px 6px;background:linear-gradient(160deg,rgba(10,52,62,.66),rgba(8,20,44,.62) 60%,rgba(40,16,70,.6));box-shadow:0 0 34px rgba(77,251,224,.16),inset 0 0 44px rgba(77,251,224,.09)}
+html h1{background:linear-gradient(90deg,#4dfbe0,#5ab8ff 35%,#fff 50%,#b07bff 68%,#ff6fd8);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 16px rgba(77,251,224,.45));animation:shine 7s linear infinite}
+h1.sr{animation:none}
+@keyframes shine{to{background-position:-220% 0}}
+#fxlayer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;mix-blend-mode:screen}
+@media (prefers-reduced-motion:reduce){html h1{animation:none}html button,html nav a{transition:none}}
